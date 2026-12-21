@@ -15,3 +15,9 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 .vscode/
+
+# Local production and review files
+/youtube/
+/LedgerLab-YouTube/
+/CLAUDE.md
+/AGENTS.md
