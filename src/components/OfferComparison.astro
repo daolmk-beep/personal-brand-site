@@ -1,0 +1,114 @@
+---
+const seller = { profit: 10, multiple: 10 };
+const offers = [
+  {
+    id: 'a', buyer: '인수자 A', profit: 6, multiple: 10,
+    question: '작년의 그 큰 주문, 내년에도 들어오나요?',
+    evidence: '후속 발주서와 원가표로 반복될 이익을 확인합니다.',
+  },
+  {
+    id: 'b', buyer: '인수자 B', profit: 10, multiple: 6,
+    question: '대표님이 떠나도 거래처가 남을까요?',
+    evidence: '영업팀이 직접 협상하고 계약을 갱신한 기록을 봅니다.',
+  },
+];
+---
+<section id="comparison" aria-label="대표와 두 인수자의 기업가치 계산 비교">
+  <fieldset>
+    <legend>비교할 인수자 선택</legend>
+    <span class="caption">이익 × 배수 · 가상 사례</span>
+    {offers.map(({id, buyer}, i) => (
+      <Fragment>
+        <input type="radio" name="buyer" id={'buyer-' + id} checked={i === 0} aria-controls={'offer-' + id} />
+        <label for={'buyer-' + id}>{buyer}</label>
+      </Fragment>
+    ))}
+    <div class="offers" aria-live="polite" aria-atomic="true">
+      {offers.map(offer => (
+        <div class="offer" id={'offer-' + offer.id}>
+          <div class="amounts">
+            <div>
+              <p>대표의 기대</p>
+              <div class="amount"><em>{seller.profit * seller.multiple}</em>억</div>
+              <div class="math">{seller.profit}억 × {seller.multiple}배</div>
+            </div>
+            <div>
+              <p>{offer.buyer}의 제안</p>
+              <div class="amount">
+                <em>{offer.profit * offer.multiple}</em>억
+                <svg viewBox="0 0 142 12" aria-hidden="true"><path d="M2 10Q65 -4 140 6 Q78 4 26 10 L3 11Z" fill="#eba316"/></svg>
+              </div>
+              <div class="math">
+                <span class:list={{changed: offer.profit !== seller.profit}}>{offer.profit}억</span>
+                ×
+                <span class:list={{changed: offer.multiple !== seller.multiple}}>{offer.multiple}배</span>
+              </div>
+            </div>
+          </div>
+          <div class="remark">
+            <span>인수자의 질문</span>
+            <strong>“{offer.question}”</strong>
+            <p>{offer.evidence}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  </fieldset>
+</section>
+<style>
+  #comparison{scroll-margin-top:24px;position:relative;isolation:isolate;margin:36px auto 44px;width:calc(100% - 24px);max-width:650px;break-inside:avoid}
+  #comparison::before,#comparison::after{content:"";position:absolute;inset:0;border:1px solid #d1cbb9;background:#f2ebda;transform:rotate(-2.3deg);z-index:-1}
+  #comparison::after{transform:rotate(1.6deg);background:#fffdf9}
+  fieldset{min-inline-size:0;display:flex;align-items:center;flex-wrap:wrap;background:white;padding:24px 34px 28px;
+    box-shadow:0 11px 32px #3c2d1012,0 1px 3px #3c2d100e;border:1px solid #d9d7cc}
+  input,legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .caption{margin-right:auto;color:var(--muted);font-size:14px;font-weight:600}
+  label{font-size:14px;padding:9px 18px;font-weight:600;background:#f0f2f2;border-radius:5px;cursor:pointer}
+  input:checked + label{background:var(--ink);color:white}
+  input:focus-visible + label{outline:3px solid #147ca3;outline-offset:2px;z-index:1}
+  label:hover{text-decoration:underline;text-underline-offset:4px}
+  .offers{flex:0 0 100%;margin-top:16px;border-top:2px solid var(--ink)}
+  #buyer-a:checked ~ .offers #offer-b,#buyer-b:checked ~ .offers #offer-a{display:none}
+  .amounts{display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:23px 0 20px}
+  .amounts>div+div{border-left:1px solid var(--line)}
+  .amounts p{font-size:16px;font-weight:600}
+  .amount{display:inline-block;position:relative;font-size:42px;line-height:1.3;letter-spacing:-.07em;font-weight:700}
+  .amount em{font:500 80px/1.14 "Times New Roman",serif;letter-spacing:-.055em;margin-right:8px}
+  .amount svg{position:absolute;width:112%;left:-5%;bottom:-6px}
+  .math{font-size:18px;font-weight:500;color:var(--muted);margin-top:10px;font-variant-numeric:tabular-nums}
+  .changed{font-weight:700;color:var(--ink);background:linear-gradient(transparent 69%,#ffe49a 69%)}
+  .remark{padding-top:17px;border-top:1px solid var(--line)}
+  .remark span{display:block;color:var(--accent-ink);font-weight:650;font-size:14px;margin-bottom:4px}
+  .remark strong{font-size:21px;letter-spacing:-.045em}
+  .remark p{font-size:16px;margin-top:4px;color:var(--muted)}
+  @media(max-width:620px){
+    #comparison{width:calc(100% - 10px);margin:23px auto 30px}
+    fieldset{padding:14px 16px 18px}
+    .caption{font-size:12px}
+    label{font-size:13px;padding:9px 10px}
+    .offers{margin-top:12px}
+    .amounts{margin:16px 0}
+    .amount{font-size:27px}
+    .amount em{font-size:clamp(40px,12vw,62px);margin-right:5px}
+    .math,.amounts p{font-size:14px}
+    .remark{padding-top:12px}
+    .remark span{font-size:13px}
+    .remark p{font-size:14px}
+    .remark strong{font-size:17px;display:block}
+  }
+  @media(max-width:365px){
+    fieldset{padding-inline:10px}
+    label{font-size:12px;padding:9px 7px}
+  }
+  @media print{
+    #comparison{width:100%;margin:18px 0}
+    #comparison::before,#comparison::after,label,input{display:none}
+    fieldset{padding:12px 20px;box-shadow:none}
+    .offers{margin-top:6px}
+    .amounts{margin:10px 0}
+    .amount,.amount em{font-size:26px}
+    .remark{padding-top:8px}
+    .remark strong{font-size:16px}
+    .math,.remark p{font-size:14px}
+  }
+</style>

@@ -1,0 +1,19 @@
+---
+const icons = {
+  arrow: 'M3 12h17m-6-6 6 6-6 6',
+  back: 'M21 12H4m6-6-6 6 6 6',
+  upRight: 'M5 19 19 5M6 5h13v13',
+  mail: 'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm-1 1 9 7 9-7',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  print: 'M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  close: 'M5 5l14 14M19 5 5 19',
+  play: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8.5V15.5L16 12Z',
+};
+interface Props { name: keyof typeof icons; size?: number; }
+const { name, size = 18 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d={icons[name]}/>
+</svg>

@@ -1,0 +1,102 @@
+---
+import Icon from './Icon.astro';
+import { base, firstVideo } from '../site';
+const { article = false } = Astro.props;
+const headings = ['상대가 의심하는 전제', '보여줄 근거', '아직 모르는 점'];
+const cases = [
+  ['A', '긴급 주문에서 번 이익이 내년에도 남을까?', '후속 발주서와 주문별 원가표', '다음 납품 단가가 확정됐나?'],
+  ['B', '대표 없이도 거래가 이어질까?', '영업팀이 직접 조건을 협상하고 계약을 갱신한 기록', '다음 갱신은 누가 맡나?'],
+];
+---
+<section id="services" aria-labelledby="sheet-title" class:list={{article}}>
+  <div class="wrap">
+    <div class="kicker">회사 팔기 전에 · 가상 사례</div>
+    <div class="sheet-head">
+      <h2 id="sheet-title">매각 미팅 준비표</h2>
+      <button type="button" hidden class="text-link no-print"><Icon name="print" size={17}/>준비표 인쇄</button>
+    </div>
+    <p>두 인수자가 모두 60억을 제안했습니다. 각자 어떤 점을 걱정하는지에 따라 준비할 자료가 달라집니다.</p>
+    <div class="sheet">
+      <div class="columns" aria-hidden="true">{headings.map(label => <b>{label}</b>)}</div>
+      {cases.map(([buyer,...fields],i) =>
+        <dl>
+          {fields.map((field,j) => <div>
+            <dt>{headings[j]}</dt>
+            <dd>{j === 0 && <a href={firstVideo + '?t=' + (i ? 123 : 64)} target="_blank" rel="noopener"
+              aria-label={'인수자 ' + buyer + ' 영상 구간 보기'}>인수자 {buyer} <Icon name="play" size={15}/></a>}{field}</dd>
+          </div>)}
+        </dl>)}
+      <div class="blank">{['실제로 받은 질문','확인할 자료와 담당자','미팅 전 확인할 일'].map(text => <div>{text}</div>)}</div>
+    </div>
+    <p class="note">먼저 물어보세요. <strong>“어떤 사실이 확인되면 제안 금액을 다시 검토하실 수 있을까요?”</strong></p>
+    <div class="links no-print">
+      {!article && <a class="text-link" href={base + 'blog/seller-meeting/'}>두 제안의 계산과 해설 읽기 <Icon name="arrow"/></a>}
+      <a class="text-link" href={base + '#contact'}>매각 미팅 문의 <Icon name="arrow"/></a>
+    </div>
+    <p class="paper-note">LedgerLab · 한 회사, 다른 가치　|　예시의 금액과 조건은 가상입니다.</p>
+  </div>
+</section>
+<script>
+  // 기존 글에도 스크립트가 포함되지만 준비표는 매각 사례에서만 렌더링된다.
+  const printSheet = document.querySelector<HTMLButtonElement>('#services button');
+  if (printSheet) {
+    printSheet.hidden = false;
+    printSheet.addEventListener('click', () => {
+      document.body.classList.add('print-sheet');
+      window.print();
+    });
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-sheet'));
+  }
+</script>
+<style>
+  #services{background:var(--wash);padding:76px 0 64px}
+  .sheet-head,.links{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  h2{margin:9px 0 12px}
+  button[hidden],.paper-note{display:none}
+  p{color:var(--muted);font-size:17px}
+  .sheet{background:white;margin:28px 0 24px;border-block:2px solid var(--ink)}
+  .columns,dl,.blank{display:grid;grid-template-columns:1.15fr 1fr 1fr}
+  .columns{font-size:15px;background:var(--ink);color:white}
+  .columns b{padding:13px 24px}
+  dl>div,.blank>div{padding:22px 24px;border-left:1px solid var(--line)}
+  dl>div:first-child,.blank>div:first-child{border:0}
+  dl,.blank{border-top:1px solid var(--line)}
+  dl{align-items:stretch}
+  dl>div{display:flex;align-items:center}
+  dt{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  dd a{display:flex;width:fit-content;align-items:center;gap:6px;color:var(--accent-ink);font-weight:700;font-size:14px;margin-bottom:3px}
+  dd a:hover{text-decoration:underline}
+  .blank>div{color:var(--dim);font-size:15px;padding-block:17px}
+  .blank>div::after{content:'';display:block;margin:15px 0 7px;border-bottom:1px dashed #adb7bc}
+  strong{color:var(--ink);font-weight:650}
+  .links{margin-top:18px;justify-content:flex-start;gap:12px 32px}
+  .article{padding:40px 0 54px}
+  .article .wrap{max-width:840px}
+  @media screen and (max-width:720px){
+    #services{padding:44px 0}
+    .sheet{background:none;margin:20px 0;border:0}
+    .columns,.blank{display:none}
+    dl{display:block;background:white;border-top:2px solid var(--ink);padding:6px 17px 10px}
+    dl+dl{margin-top:20px}
+    dl>div{padding:13px 0;display:block;border:0;border-top:1px solid var(--line)}
+    dt{position:static;clip-path:none;width:auto;height:auto;color:var(--dim);font-size:13px;font-weight:600;margin-bottom:4px}
+    dd a{display:inline-flex;margin-right:9px;vertical-align:baseline}
+    .links{gap:2px 24px}
+    p{font-size:16px}
+    .sheet-head{gap:0}
+    button{font-size:14px}
+  }
+  @media print{
+    :global(.print-sheet main > :not(#services)){display:none}
+    #services{padding:8mm 0;background:white;break-before:page}
+    .kicker,.columns,dd a,.blank>div{color:var(--ink)}
+    .columns{background:white}
+    .columns b,dl>div,.blank>div{padding:14px}
+    .blank>div{height:68mm}
+    .blank>div::after{border-bottom:1px solid #d8ddde;box-shadow:0 10mm #d8ddde,0 20mm #d8ddde,0 30mm #d8ddde,0 40mm #d8ddde;print-color-adjust:exact}
+    dd :global(svg){display:none}
+    .paper-note{display:block;font-size:10pt;margin-top:9mm}
+    .note strong{display:block}
+    .links{display:none}
+  }
+</style>

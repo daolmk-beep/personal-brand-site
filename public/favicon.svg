@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="7" fill="#15171c"/>
-  <text x="16" y="22" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700"
-        text-anchor="middle" fill="#eab308">L</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
+  <defs><path id="face" fill-rule="evenodd" d="M0 11 20 0V44H0ZM5 16 15 10.5V15L5 20.5ZM5 25 15 19.5V24L5 29.5ZM5 34 15 28.5V33L5 38.5Z"/></defs>
+  <use href="#face" fill="#0c2d40"/>
+  <use href="#face" fill="#f3aa18" transform="translate(44 0) scale(-1 1)"/>
 </svg>

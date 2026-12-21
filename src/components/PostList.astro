@@ -1,0 +1,43 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { base, dateLabel } from '../site';
+import Icon from './Icon.astro';
+interface Props { posts: CollectionEntry<'blog'>[]; compact?: boolean; }
+const { posts, compact = false } = Astro.props;
+---
+<ul class:list={['posts',{compact}]}>
+  {posts.map(({slug,data}) =>
+    <li><a href={base + 'blog/' + slug + '/'}>
+      <div class="row">
+        {data.tag && <span>{data.tag}</span>}
+        <time datetime={data.date.toISOString().slice(0,10)}>{dateLabel(data.date)}</time>
+      </div>
+      <h3>{data.title}</h3>
+      {!compact && data.excerpt && <p>{data.excerpt}</p>}
+      <Icon name="arrow" size={22}/>
+    </a></li>)}
+</ul>
+<style>
+  .posts{list-style:none;border-top:2px solid var(--ink)}
+  li{border-bottom:1px solid var(--line)}
+  a{display:block;position:relative;padding:30px 50px 30px 0}
+  a :global(svg){position:absolute;right:2px;top:calc(50% - 11px);color:var(--dim)}
+  .row{display:flex;align-items:center;gap:13px;color:var(--accent-ink);font-size:14px;font-weight:650}
+  time{font:14px/1.5 Arial,sans-serif;letter-spacing:0;color:var(--dim)}
+  .row span{display:flex;align-items:center;gap:13px}
+  .row span:after{content:"";width:1px;height:11px;background:#ccd0d1}
+  h3{font-size:clamp(19px,2vw,25px);margin-top:8px;line-height:1.45;letter-spacing:-.04em}
+  p{color:var(--muted);margin-top:9px}
+  a:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1.4px}
+  a:hover :global(svg){color:var(--accent-ink)}
+  .compact{border-top:1px solid var(--line)}
+  .compact a{padding:clamp(20px,2.1vw,30px) 38px clamp(20px,2.1vw,30px) 0}
+  .compact h3{font-size:clamp(18px,1.5vw,21px);margin-top:6px;font-weight:650}
+  .compact .row{font-size:13.5px}
+  .compact time{font-size:13px}
+  @media(max-width:620px){
+    a,.compact a{padding:22px 0}
+    p{font-size:15px}
+    a :global(svg){display:none}
+  }
+</style>
