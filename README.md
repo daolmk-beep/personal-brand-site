@@ -1,6 +1,6 @@
 # LedgerLab — 개인 브랜드 사이트
 
-기업 매각을 준비하는 대표와 재무팀을 위한 LedgerLab의 Astro 정적 사이트. 유튜브 ‘한 회사, 다른 가치’ 첫 편과 블로그 사례를 연결한다.
+기업 매각을 준비하는 대표와 재무팀을 위한 LedgerLab의 Astro 정적 사이트. 유튜브 ‘한 회사, 다른 가치’ 영상과 블로그의 사례·실험을 연결한다.
 
 ## 로컬 실행
 
@@ -14,7 +14,7 @@ npm run preview  # 빌드 결과 미리보기
 ## 새 글 쓰기
 
 `src/content/blog/` 에 마크다운 파일(`my-post.md`)을 만들고 frontmatter만 채우면
-홈 최신 글 3편과 블로그 전체 목록에 반영되고 상세 페이지가 자동 생성된다. 파일명이 곧 URL(slug)이 된다.
+홈 최신 글 4편과 블로그 전체 목록에 반영되고 상세 페이지가 자동 생성된다. 파일명이 곧 URL(slug)이 된다.
 
 ```markdown
 ---
@@ -38,6 +38,8 @@ draft: false           # true면 빌드에서 제외
 | `src/site.ts` | 채널·영상 URL, 문의 주소, 기본 경로 |
 | `src/components/Contact.astro` | 매각 미팅 문의 문구, 이메일 작성 양식과 주소 복사 |
 | `src/components/Worksheet.astro` | 홈과 첫 사례 글에 공통으로 표시하는 준비표, A4 인쇄 |
+| `src/content/blog/thousand-lives.md` | ‘실력인가, 운인가’ 1부 해설, Python 재현 코드와 논문 출처 |
+| `src/components/ThousandLives.astro`, `src/lib/thousandLives.ts` | 첫 표본과 10만 묶음 실험. 영상 기록값은 정적으로 표시하고, 재추첨은 브라우저에서 계산한다. |
 | `src/content/blog/seller-meeting.md` | 첫 영상 해설. 상세 레이아웃에서 이 글에만 계산 비교와 준비표를 덧붙인다. |
 | `src/components/OfferComparison.astro` | 인수자별 가상 이익·배수, 질문과 근거. 이익과 배수를 곱해 제안 금액을 표시한다. |
 | `public/ledgerlab-share.png`, `public/case/seller-price-gap.jpg` | 링크 공유용 기본 이미지와 공개 영상 썸네일 |

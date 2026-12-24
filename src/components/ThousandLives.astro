@@ -1,0 +1,306 @@
+---
+import Icon from './Icon.astro';
+import { base, livesVideo } from '../site';
+import { bundles, dentistTotal, founderTotal, originalHits, scenarios, theoreticalWin } from '../lib/thousandLives';
+
+const initial = scenarios[2];
+const counts = [initial.wins, initial.ties, bundles - initial.wins - initial.ties];
+const format = (n: number) => n.toLocaleString('ko-KR');
+---
+<div class="lives-feature" id="thousand-lives">
+  <div class="lead">
+    <p>치과의사와 벤처 창업가 중 하나를 골라 <strong>천 번의 인생</strong>을 삽니다. 번 돈을 모두 더해 받는다면 어디에 서명하시겠어요? 그중 딱 한 번의 소득만 무작위로 받는다면요?</p>
+    <a class="watch" href={livesVideo} target="_blank" rel="noopener">
+      <img src={base + 'case/thousand-lives.jpg'} alt="치과의사와 창업가의 1,000번의 인생" width="1280" height="720"/>
+      <span><Icon name="play" size={18}/>1부 영상 보기 · 9:27</span>
+    </a>
+  </div>
+  <div class="jump no-print">
+    <a href="#experiment">천 번 뽑기</a>
+    <a href="#bundles">10만 묶음 비교</a>
+    <a href="#reproduce">계산 재현</a>
+    <a href="#evidence">실제 연구</a>
+  </div>
+
+  <section id="experiment" aria-labelledby="single-title">
+    <h2 id="single-title">창업가는 몇 번 크게 성공해야 할까요?</h2>
+    <p>치과의사의 평생 순소득을 100점으로 놓겠습니다. 창업가는 급여와 이후에 일해서 번 돈으로 80점을 받고, 지분을 큰돈에 판 인생에서만 2,000점을 더 받습니다. 대성공 확률은 매번 1.5%로 가정합니다.</p>
+    <p>천 번을 더하면 치과의사는 10만 점, 창업가는 기본 8만 점입니다. 모자란 2만 점을 채우려면 대성공이 열 번 필요합니다. <strong>열 번이면 동점, 열한 번부터 창업가가 앞섭니다.</strong></p>
+    <p class="caution">가상 실험입니다. 점수와 확률은 설명을 위해 정했고, 실제 직업별 소득이나 보유 자산을 나타내지 않습니다.</p>
+
+    <figure class="ledger">
+      <figcaption><strong>1,000번의 인생</strong><span id="sample-label">영상 속 첫 표본</span></figcaption>
+      <div class="sheet">
+        <svg id="dots" viewBox="0 0 400 250" role="img" aria-label="1,000번의 인생 중 대성공 15번" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="ordinary" width="10" height="10" patternUnits="userSpaceOnUse">
+              <circle cx="5" cy="5" r="2.72" fill="#7aabb2" />
+            </pattern>
+          </defs>
+          <rect width="400" height="250" fill="url(#ordinary)"/>
+          <g id="hits" fill="#ffc45a">
+            {originalHits.map(n => <circle cx={(n-1)%40*10+5} cy={Math.floor((n-1)/40)*10+5} r="4.55"/>)}
+          </g>
+        </svg>
+        <div class="tallies" aria-live="polite" aria-atomic="true">
+          <div><span class="gold">대성공</span><strong id="hit-count">{originalHits.length}번</strong></div>
+          <div><span>창업가 합계</span><strong id="founder-total">{format(founderTotal(originalHits.length))}점</strong></div>
+          <div><span>치과의사 합계</span><strong>{format(dentistTotal)}점</strong></div>
+          <p id="margin">창업가가 10,000점 앞섭니다.</p>
+        </div>
+      </div>
+      <div class="actions no-print">
+        <button type="button" id="reroll">1,000번 다시 뽑기</button>
+        <button type="button" class="reset" id="restore" disabled>영상 표본 복원</button>
+      </div>
+    </figure>
+    <p class="note">작은 점 하나가 한 번의 인생입니다. 큰 금색 점에서만 창업가가 2,080점을 받습니다. 첫 표본은 영상과 같은 순서로 배치했습니다.</p>
+    <p>영상의 첫 장부에서는 15번의 대성공 덕분에 창업가가 이겼습니다. 하지만 눈을 감고 한 칸만 고르면 985칸에는 80점이 적혀 있습니다. 평균은 110점이어도 <strong>정작 110점을 받은 창업가는 한 명도 없습니다.</strong></p>
+  </section>
+
+  <section id="bundles" aria-labelledby="many-title">
+    <h2 id="many-title">첫 장부가 유난히 운이 좋았다면요?</h2>
+    <p>가정을 그대로 두고 제비뽑기를 되풀이해, 궁금한 일이 얼마나 자주 일어나는지 추정하는 방법이 <strong>몬테카를로 시뮬레이션</strong>입니다. 여기서는 두 번에 걸쳐 셉니다.</p>
+    <ol>
+      <li><strong>한 묶음 안에서</strong> 0 이상 1 미만의 수를 균등하게 1,000번 뽑습니다. 매번 독립적으로 뽑고, 대성공 확률이 1.5%라면 0.015보다 작은 수를 대성공으로 셉니다. 0.012면 대성공, 0.021이면 기본 소득입니다.</li>
+      <li><strong>묶음끼리 비교할 때는</strong> 대성공이 11번 이상인 묶음에만 창업가 승리 표시를 합니다. 같은 방식으로 10만 묶음을 만들고 승리 표시를 센 다음 10만으로 나눕니다. 동점도 분모에 남깁니다.</li>
+    </ol>
+    <p>한 조건에 총 1억 번의 인생을 뽑는 셈입니다. 이제 대성공 확률만 1.5%에서 1%로 내려 보세요. 창업가가 앞서는 묶음은 절반보다 많을까요?</p>
+    <figure class="repeats">
+      <figcaption><strong>천 번의 소득을 합산하면</strong><span id="source">영상 실험 · 10만 묶음</span></figcaption>
+      <fieldset class="controls no-print">
+        <legend>한 번의 대성공 확률</legend>
+        <div class="choices">
+          {scenarios.map(s => (
+            <label><input type="radio" name="probability" value={s.pct} checked={s.pct === initial.pct}/><span>{s.pct}%</span></label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="results" aria-live="polite" aria-atomic="true">
+        <p>창업가가 앞선 비율</p>
+        <div class="stat"><strong id="estimate">88.215%</strong><span>이론값 <b id="exact">{(100 * theoreticalWin(initial.pct / 100)).toFixed(3)}%</b></span></div>
+        <div class="strip" aria-hidden="true">
+          {counts.map(n => <i style={'width:' + n / 1000 + '%'}></i>)}
+        </div>
+        <dl>
+          {['창업가 승', '동점', '치과의사 승'].map((label,i) => (
+            <div><dt>{label}</dt><dd>{format(counts[i])}개</dd></div>
+          ))}
+        </dl>
+      </div>
+      <div class="actions no-print">
+        <button type="button" id="rerun">10만 묶음 다시 뽑기</button>
+        <button type="button" class="reset" id="baseline" disabled>기록값 복원</button>
+      </div>
+      <progress class="no-print" max={bundles} value="0" aria-label="현재 실험한 묶음 수" hidden></progress>
+    </figure>
+    <p class="note">확률을 선택하면 그 조건에서 기록한 원래 결과를 보여줍니다. 다시 뽑으면 브라우저가 새로운 난수로 계산합니다. 위의 장부 한 장은 항상 1.5%로 따로 뽑습니다.</p>
+    <noscript>이 페이지에는 원래 실험 결과가 표시됩니다. 다시 뽑으려면 자바스크립트를 켜 주세요.</noscript>
+  </section>
+</div>
+
+<script>
+  import { bundles, dentistTotal, founderTotal, originalHits, sampleLedger, sampleBundles, scenarios, theoreticalWin } from '../lib/thousandLives';
+
+  function init(root: HTMLElement) {
+    const button = (id: string) => root.querySelector<HTMLButtonElement>(id)!;
+    const label = (selector: string, value: string) => {
+      root.querySelector(selector)!.textContent = value;
+    };
+    const format = (value: number) => value.toLocaleString('ko-KR');
+    const restore = button('#restore');
+
+    function showLedger(hits: number[], original: boolean) {
+      const total = founderTotal(hits.length);
+      const margin = total - dentistTotal;
+      const leader = margin > 0 ? '창업가가' : '치과의사가';
+      root.querySelector('#hits')!.replaceChildren(...hits.map(n => {
+        const marker = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        marker.setAttribute('cx', String((n - 1) % 40 * 10 + 5));
+        marker.setAttribute('cy', String(Math.floor((n - 1) / 40) * 10 + 5));
+        marker.setAttribute('r', '4.55');
+        return marker;
+      }));
+      root.querySelector('#dots')!.setAttribute('aria-label', '1,000번의 인생 중 대성공 ' + hits.length + '번');
+      label('#sample-label', original ? '영상 속 첫 표본' : '새로 뽑은 표본');
+      label('#hit-count', hits.length + '번');
+      label('#founder-total', format(total) + '점');
+      label('#margin', margin === 0 ? '두 직업이 동점입니다.' : leader + ' ' + format(Math.abs(margin)) + '점 앞섭니다.');
+      restore.disabled = original;
+    }
+    button('#reroll').onclick = () => showLedger(sampleLedger(), false);
+    restore.onclick = () => showLedger(originalHits, true);
+
+    const run = button('#rerun');
+    const reset = button('#baseline');
+    const rates = root.querySelectorAll<HTMLInputElement>('input[name="probability"]');
+    const progress = root.querySelector('progress')!;
+    const cells = root.querySelectorAll('dd');
+    const bars = root.querySelectorAll<HTMLElement>('.strip i');
+    const chosen = () => scenarios.find(s => s.pct === Number(root.querySelector<HTMLInputElement>('input:checked')!.value))!;
+    function display(pct: number, wins: number, ties: number, recorded: boolean) {
+      label('#source', recorded ? '영상 실험 · 10만 묶음' : '새로 뽑은 10만 묶음');
+      label('#estimate', (wins * 100 / bundles).toFixed(3) + '%');
+      label('#exact', (100 * theoreticalWin(pct / 100)).toFixed(3) + '%');
+      [wins, ties, bundles - wins - ties].forEach((n,i) => {
+        cells[i].textContent = format(n) + '개';
+        bars[i].style.width = (n * 100 / bundles) + '%';
+      });
+      reset.disabled = recorded;
+    }
+    function recorded() {
+      const { pct, wins, ties } = chosen();
+      display(pct, wins, ties, true);
+    }
+    reset.onclick = recorded;
+    rates.forEach(radio => radio.onchange = recorded);
+    run.onclick = () => {
+      const { pct } = chosen();
+      let done = 0, wins = 0, ties = 0;
+      rates.forEach(r => r.disabled = true);
+      run.disabled = reset.disabled = true;
+      progress.value = 0;
+      progress.hidden = false;
+      // Keep the page responsive during the 100 million independent draws.
+      function step() {
+        const deadline = performance.now() + 11;
+        do {
+          const count = Math.min(500, bundles - done);
+          const result = sampleBundles(pct / 100, count);
+          wins += result.wins;
+          ties += result.ties;
+          done += count;
+        } while (done < bundles && performance.now() < deadline);
+        progress.value = done;
+        run.textContent = '계산 중 ' + Math.floor(100 * done / bundles) + '%';
+        if (done < bundles) {
+          requestAnimationFrame(step);
+        } else {
+          display(pct, wins, ties, false);
+          progress.hidden = true;
+          rates.forEach(r => r.disabled = false);
+          run.disabled = false;
+          run.textContent = '10만 묶음 다시 뽑기';
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    recorded();
+    root.classList.add('ready');
+    const reproduce = document.querySelector<HTMLDetailsElement>('#reproduce');
+    if (reproduce) {
+      const expand = () => { reproduce.open = true; };
+      root.querySelector('a[href="#reproduce"]')?.addEventListener('click', expand);
+      if (location.hash === '#reproduce') expand();
+      window.addEventListener('hashchange', () => {
+        if (location.hash === '#reproduce') expand();
+      });
+    }
+  }
+  const root = document.getElementById('thousand-lives');
+  if (root) init(root);
+</script>
+
+<style>
+  .lives-feature{--teal:#0b6d68;--navy:#0d2939;--sun:#ffc45a;color:#263945;font-size:clamp(17px,1.6vw,18px);line-height:1.88}
+  .lead{display:grid;grid-template-columns:1fr 208px;gap:30px;align-items:center;margin-top:24px}
+  .lead p{font-size:clamp(18px,1.8vw,21px);line-height:1.75;letter-spacing:-.04em;text-wrap:pretty}
+  .watch{color:var(--ink);font-size:14px;font-weight:700}
+  .watch img{border-radius:8px}
+  .watch span{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:6px}
+  .watch:hover,.jump a:hover,.reset:hover:enabled{text-decoration:underline;text-underline-offset:4px}
+  .jump{display:flex;align-items:center;flex-wrap:wrap;gap:4px 24px;padding:10px 0;margin:22px 0 30px;border-block:1px solid var(--line)}
+  .jump a{font-size:15px;line-height:2.35;color:var(--accent-ink);font-weight:650}
+  h2{margin:1.85em 0 .65em;font-size:1.4em;color:var(--ink);text-wrap:balance}
+  strong{color:var(--ink)}
+  section{scroll-margin-top:25px}
+  section>p,ol{margin-bottom:1em}
+  ol{padding-left:24px}
+  li{padding-left:4px;margin-bottom:.55em}
+  li::marker{font-weight:700;color:var(--accent-ink)}
+  .note,.caution{font-size:15px;line-height:1.7;color:var(--muted)}
+  .caution{border-left:3px solid var(--accent);padding-left:14px}
+  figure{margin:24px 0 12px;padding:25px 30px 27px;border-radius:14px;font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;break-inside:avoid}
+  figcaption{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+  figcaption strong{font-size:21px;letter-spacing:-.04em}
+  figcaption span{font-size:14px;color:var(--muted)}
+  .ledger{background:var(--navy);color:#fff}
+  .ledger strong{color:#fff}
+  .ledger figcaption span,.tallies span{color:#b6d2d9}
+  .sheet{display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:6%;margin:21px 0 0}
+  #dots{width:100%;display:block}
+  .tallies{display:grid;gap:11px}
+  .tallies span{display:block;font-size:14px}
+  .tallies strong{font-size:clamp(22px,2.3vw,28px);font-weight:680;line-height:1.3;letter-spacing:-.035em}
+  .tallies .gold,.gold + strong{color:var(--sun)}
+  #margin{padding-top:12px;border-top:1px solid #41616e;color:#a9ecdd;font-size:15px;font-weight:620}
+  .actions,.controls{display:none}
+  .ready .actions{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;margin-top:24px}
+  button,.choices span{border-radius:7px;padding:10px 17px;font-size:15px;font-weight:670;min-height:44px}
+  button{background:var(--navy);color:white}
+  .ledger button{background:var(--sun);color:#102835}
+  button:not(.reset):hover:enabled{filter:brightness(1.12)}
+  .ledger .reset,.reset{background:none;color:inherit;padding-inline:0;font-size:14px}
+  button:disabled{cursor:default}
+  .reset:disabled{opacity:.72}
+  .ledger button:focus-visible{outline-color:var(--sun)}
+  .repeats{border:1px solid #ccd8d8;background:var(--paper)}
+  .ready .controls{display:block;border:0;margin-top:22px;min-width:0}
+  legend{font-size:14px;color:var(--muted);margin-bottom:7px}
+  .choices{display:flex;gap:7px}
+  label{position:relative;flex:1;cursor:pointer}
+  .choices input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+  .choices span{display:block;text-align:center;border:1px solid #bfcacb;background:white;color:var(--ink)}
+  .choices input:checked + span{background:var(--navy);color:white;border-color:var(--navy)}
+  .choices input:focus-visible + span{outline:3px solid #147ca3;outline-offset:2px}
+  .results{margin-top:22px}
+  .results p{font-size:15px;font-weight:600;color:var(--teal)}
+  .stat{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px 20px}
+  .stat span{font-size:15px;color:var(--muted)}
+  #estimate{font-size:clamp(34px,5vw,48px);letter-spacing:-.05em;color:var(--teal);line-height:1.35}
+  .strip,dl{display:flex}
+  .strip{height:16px;margin:14px 0 18px;border-radius:4px;overflow:hidden}
+  i:first-child,dl>div:first-child{--paint:var(--teal)}
+  i:nth-child(2),dl>div:nth-child(2){--paint:#d89a24}
+  i:last-child,dl>div:last-child{--paint:#48648b}
+  i,dt::before{background:var(--paint)}
+  dl>div{flex:1}
+  dt{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:14px}
+  dt::before{content:"";width:.69em;height:.69em;border-radius:50%}
+  dd{font-size:21px;font-weight:680;color:var(--ink);margin-top:3px}
+  progress{width:100%;height:7px;accent-color:var(--teal);margin-top:12px}
+  @media(max-width:640px){
+    .lead{display:block;margin-top:14px}
+    .watch{display:flex;gap:14px;margin-top:17px;align-items:center}
+    .watch img{width:36%;max-width:158px}
+    .watch span{margin-top:0;flex-wrap:wrap}
+    .jump{justify-content:space-between;gap:0 9px;margin-bottom:18px}
+    .jump a{font-size:14px}
+    h2{margin-top:1.5em;font-size:1.32em}
+    figure{padding:20px 18px}
+    figcaption strong{font-size:18px}
+    figcaption span{font-size:13px}
+    .sheet{grid-template-columns:1fr;gap:20px}
+    .tallies{grid-template-columns:auto 1fr 1fr;gap:12px 6px;text-align:center}
+    .tallies span,dt{font-size:13px}
+    .tallies strong,dd{font-size:clamp(16px,4.4vw,20px)}
+    #margin{grid-column:1/-1}
+    dt{gap:5px}
+    .ready .actions{gap:9px 14px;margin-top:16px}
+    button{padding:10px 13px;font-size:14px}
+    .choices span{padding-inline:6px}
+    .note,.caution{font-size:14px}
+  }
+  @media(max-width:375px){
+    figure{padding:16px 12px}
+    .stat span{font-size:13px}
+    .jump{display:grid;grid-template-columns:1fr 1fr}
+    .tallies strong,dd{font-size:15px}
+    .ready .actions{gap:8px}
+  }
+  @media print{
+    figure{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    .watch,.jump,.ready .controls,.ready .actions{display:none}
+    .lead{display:block}
+  }
+</style>

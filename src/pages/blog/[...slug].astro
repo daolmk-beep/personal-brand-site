@@ -5,6 +5,7 @@ import { base, dateLabel } from '../../site';
 import Icon from '../../components/Icon.astro';
 import Worksheet from '../../components/Worksheet.astro';
 import OfferComparison from '../../components/OfferComparison.astro';
+import ThousandLives from '../../components/ThousandLives.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -13,19 +14,21 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await post.render();
 const hasSheet = post.slug === 'seller-meeting';
+const lives = post.slug === 'thousand-lives';
 ---
 <Base title={post.data.title + ' | LedgerLab'} description={post.data.excerpt}
-  image={hasSheet ? 'case/seller-price-gap.jpg' : undefined} article>
+  image={hasSheet ? 'case/seller-price-gap.jpg' : lives ? 'case/thousand-lives.jpg' : undefined} article>
   <article class="wrap article">
     <a class="text-link no-print" href={base + 'blog/'}><Icon name="back"/>글 목록</a>
     <div class="meta">
       {post.data.tag && <span>{post.data.tag}</span>}
       <time datetime={post.data.date.toISOString().slice(0,10)}>{dateLabel(post.data.date)}</time>
     </div>
-    <h1>{post.data.title}</h1>
+    <h1>{lives ? post.data.title.replace('운 좋은', '운\u00a0좋은') : post.data.title}</h1>
     {hasSheet && <a class="text-link jump no-print" href="#services">매각 미팅 준비표 바로 보기 <span aria-hidden="true">↓</span></a>}
     {hasSheet && <OfferComparison />}
-    <div class="prose"><Content /></div>
+    {lives && <ThousandLives />}
+    <div class:list={['prose', {lives}]}><Content /></div>
     {!hasSheet && <a class="text-link no-print" href={base + '#contact'}>자문·협업 문의 <Icon name="arrow"/></a>}
   </article>
   {hasSheet && <Worksheet article/>}
@@ -48,6 +51,17 @@ const hasSheet = post.slug === 'seller-meeting';
   .prose :global(code){background:var(--wash);padding:2px 6px;border-radius:5px;font-size:14px}
   .prose :global(pre){background:var(--ink);color:white;padding:18px;border-radius:8px;overflow-x:auto;margin-bottom:18px}
   .prose :global(pre code){background:none;padding:0}
+  .lives{border:0;margin-top:0;padding-top:0}
+  .lives :global([id]){scroll-margin-top:18px}
+  .lives :global(table){width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:clamp(13px,2.1vw,16px);margin:24px 0}
+  .lives :global(th),.lives :global(td){border-bottom:1px solid var(--line);padding:12px 4px;text-align:right}
+  .lives :global(th){border-top:2px solid var(--ink);color:var(--ink)}
+  .lives :global(tr > :first-child){text-align:left}
+  .lives :global(details){background:var(--paper);padding:14px 18px;border:1px solid var(--line);border-radius:8px;margin:26px 0;font-size:.92em}
+  .lives :global(summary){cursor:pointer;color:var(--ink);font-weight:700}
+  .lives :global(details[open] summary){margin-bottom:12px}
+  .lives :global(pre){font:14px/1.65 Consolas,monospace;letter-spacing:normal}
+  .lives :global(h2:first-child){margin-top:1.35em}
   .prose :global(hr){border:none;border-top:1px solid var(--line);margin:32px 0}
   .prose :global(strong){color:var(--ink)}
   .prose :global(figure){margin:24px 0}
